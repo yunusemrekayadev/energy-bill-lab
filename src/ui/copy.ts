@@ -19,6 +19,7 @@ type Words = {
   tariffTypes: Record<TariffId, string>; bandNames: Record<Band, string>;
   zones: Record<Zone, string>; errors: Record<CsvIssue, string>;
   tierThreshold: string; tierAbove: string; flatUnit: string; localClock: string;
+  themeToDark: string; themeToLight: string;
 };
 
 export const text: Record<Language, Words> = {
@@ -58,6 +59,7 @@ export const text: Record<Language, Words> = {
     },
     tierThreshold: 'First 200 kWh per month', tierAbove: 'Each additional kWh',
     flatUnit: 'Every kWh', localClock: 'All hours use the selected billing time zone.',
+    themeToDark: 'Switch to dark theme', themeToLight: 'Switch to light theme',
   },
   tr: {
     locale: 'tr-TR',
@@ -95,6 +97,7 @@ export const text: Record<Language, Words> = {
     },
     tierThreshold: 'Ayın ilk 200 kWh tüketimi', tierAbove: 'Sonraki her kWh',
     flatUnit: 'Her kWh', localClock: 'Saatler seçilen fatura saat dilimine göredir.',
+    themeToDark: 'Koyu temaya geç', themeToLight: 'Açık temaya geç',
   },
 };
 

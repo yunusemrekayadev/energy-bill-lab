@@ -89,3 +89,22 @@ test('provides keyboard access, daily table equivalents, and a responsive layout
   await page.getByRole('button', { name: 'English' }).click();
   expect((await scan()).violations).toEqual([]);
 });
+
+test('follows the system color scheme and remembers the theme toggle in both languages', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ colorScheme: 'dark', baseURL });
+  const page = await context.newPage();
+  try {
+    await page.goto('/?lang=tr');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-theme', 'dark');
+    await expect(page.getByTestId('coverage')).toBeVisible();
+    const dark = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(dark.violations).toEqual([]);
+    await page.getByRole('button', { name: 'Açık temaya geç' }).click();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
+    await page.reload();
+    await expect(root).toHaveAttribute('data-theme', 'light');
+  } finally { await context.close(); }
+});

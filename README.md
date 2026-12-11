@@ -12,6 +12,12 @@ Energy Bill Lab is a React and TypeScript dashboard for comparing three illustra
 | --- | --- |
 | <img src="docs/screenshots/dashboard-tr-mobile.png" alt="Responsive Energy Bill Lab dashboard in Turkish" width="300"> | <img src="docs/screenshots/daily-data-tr.png" alt="Daily consumption and peak consumption values in the Turkish table" width="340"> |
 
+Dark theme:
+
+![English dashboard in the dark theme](docs/screenshots/dashboard-en-dark.png)
+
+<img src="docs/screenshots/dashboard-tr-mobile-dark.png" alt="Turkish mobile dashboard in the dark theme" width="300">
+
 ## Features
 
 - Compare flat, time-of-use, and tiered rates. See the estimated energy and fixed portions of each tariff.
@@ -19,6 +25,23 @@ Energy Bill Lab is a React and TypeScript dashboard for comparing three illustra
 - Explore the daily usage chart or open its keyboard-accessible data table.
 - Import CSV locally, switch back to the sample household, and reopen or remove the last import.
 - Switch the interface between Turkish and English. Both editions display prices in Turkish lira.
+- Switch between light and dark themes with the header toggle, labeled in both languages. Without a saved choice, the app follows the system color scheme.
+
+## Design and theming
+
+The dashboard uses a sticky translucent header with pill-shaped navigation and language switches, a gradient intro card, rounded stat and panel cards with soft shadows, and a deep indigo tariff comparison panel that highlights the lowest estimate. Headings use Manrope and body text uses DM Sans.
+
+Every color, including the chart's bars, grid lines, and axis labels, is a CSS custom property at the top of `src/styles.css`. The light palette is the default and `:root[data-theme="dark"]` overrides it.
+
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--primary` | `#4C42D2` | `#A49BFF` | Import button, active language, links |
+| `--night` | `#222149` | `#1A1840` | Tariff comparison panel |
+| `--chart-peak` / `--chart-other` | `#755EE4` / `#C9BFF9` | `#A493FF` / `#4B4396` | Peak and other-hour bars |
+| `--bg` / `--surface` | `#F5F6FB` / `#FFFFFF` | `#0C0D1C` / `#15172B` | Page and cards |
+| `--rose` on `--warning-bg` | `#803B20` on `#FFF4EB` | `#FFB59A` on `#2E1A12` | Import errors and partial-month warnings |
+
+An inline script in `index.html` sets `data-theme` before React renders, using the saved choice (`energy-bill-lab.theme` in localStorage) or `prefers-color-scheme`. The `useTheme` hook in `src/ui/App.tsx` keeps it in sync with the toggle, system changes, and other tabs. `src/domain/theme.ts` holds the pure theme rules and has unit tests. The toggle labels live in `src/ui/copy.ts` with the other Turkish and English strings.
 
 ## CSV format
 
@@ -98,13 +121,14 @@ energy-bill-lab/
 ├── public/icon.svg
 ├── src/
 │   ├── data/            Sample data and IndexedDB
-│   ├── domain/          CSV, time zones, and tariff calculations
+│   ├── domain/          CSV, time zones, tariff calculations, and theme rules
 │   ├── ui/              React components and bilingual strings
 │   ├── main.tsx
 │   └── styles.css
 ├── tests/
 │   ├── browser/lab.spec.ts
 │   ├── csv.test.ts
+│   ├── theme.test.ts
 │   ├── usage.test.ts
 │   └── workspace.test.ts
 ├── tools/screenshots.mjs
@@ -133,7 +157,7 @@ npx playwright install chromium
 npm run test:e2e
 ~~~
 
-The unit suite enforces at least 85% line coverage on the domain modules and IndexedDB adapter. Browser tests exercise both languages, regional CSV import, errors, monthly regrouping, persistence, deletion, the chart table, and keyboard navigation.
+The unit suite enforces at least 85% line coverage on the domain modules and IndexedDB adapter. Browser tests exercise both languages, regional CSV import, errors, monthly regrouping, persistence, deletion, the chart table, keyboard navigation, the theme toggle, and automated accessibility in the light and dark themes.
 
 CI runs on `main`, `dev`, and `test`. The `main` environment deploys to GitHub Pages after verification. The `dev` and `test` environments retain downloadable static builds. To publish a fork, select **GitHub Actions** as its Pages source. Commits follow Conventional Commits.
 

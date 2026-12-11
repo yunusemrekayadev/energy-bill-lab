@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { exportCsv, importCsv, type CsvIssue } from '../domain/csv.ts';
 import { calculate } from '../domain/tariffs.ts';
 import { availableMonths, isZone, maxFileSize, zones } from '../domain/usage.ts';
+import { oppositeTheme, readTheme, resolveTheme, themeKey, type Theme } from '../domain/theme.ts';
 import { sampleReadings } from '../data/sample.ts';
 import { initialWorkspace, workspaceStore, type Workspace } from '../data/workspace.ts';
 import { formats, readLanguage, text, type Language } from './copy.ts';
@@ -27,6 +28,36 @@ function saveLanguage(language: Language) {
   history.replaceState(null, '', url);
 }
 
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function storedTheme() {
+  try { return readTheme(localStorage.getItem(themeKey)); } catch { return null; }
+}
+
+function useTheme() {
+  const [theme, setTheme] = useState<Theme>(() => resolveTheme(storedTheme(), systemDark.matches));
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#0c0d1c' : '#f5f6fb');
+  }, [theme]);
+  useEffect(() => {
+    const follow = (event: MediaQueryListEvent) => { if (!storedTheme()) setTheme(event.matches ? 'dark' : 'light'); };
+    const sync = (event: StorageEvent) => {
+      if (event.key === themeKey || event.key === null) setTheme(resolveTheme(storedTheme(), systemDark.matches));
+    };
+    systemDark.addEventListener('change', follow);
+    window.addEventListener('storage', sync);
+    return () => { systemDark.removeEventListener('change', follow); window.removeEventListener('storage', sync); };
+  }, []);
+  const toggle = () => setTheme((current) => {
+    const next = oppositeTheme(current);
+    try { localStorage.setItem(themeKey, next); } catch {}
+    return next;
+  });
+  return [theme, toggle] as const;
+}
+
 function downloadSample() {
   const url = URL.createObjectURL(new Blob([exportCsv(sample)], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
@@ -50,6 +81,7 @@ function Stat({ icon, title, value, note, suffix, highlighted, name }: {
 
 export function App() {
   const [language, setLanguage] = useState(initialLanguage);
+  const [theme, toggleTheme] = useTheme();
   const [workspace, setWorkspace] = useState<Workspace>(initialWorkspace);
   const [loaded, setLoaded] = useState(false);
   const [storageFailed, setStorageFailed] = useState(false);
@@ -141,9 +173,15 @@ export function App() {
           <a href="#overview" aria-current="page">{l.overview}</a>
           <a href="#tariffs">{l.tariffLink}</a>
         </nav>
-        <div className="language" role="group" aria-label={l.language}>
-          <button type="button" lang="tr" aria-label="Türkçe" aria-pressed={language === 'tr'} onClick={() => changeLanguage('tr')}>TR</button>
-          <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button>
+        <div className="header-tools">
+          <div className="language" role="group" aria-label={l.language}>
+            <button type="button" lang="tr" aria-label="Türkçe" aria-pressed={language === 'tr'} onClick={() => changeLanguage('tr')}>TR</button>
+            <button type="button" lang="en" aria-label="English" aria-pressed={language === 'en'} onClick={() => changeLanguage('en')}>EN</button>
+          </div>
+          <button type="button" className="theme-toggle" onClick={toggleTheme}
+            aria-label={theme === 'dark' ? l.themeToLight : l.themeToDark} title={theme === 'dark' ? l.themeToLight : l.themeToDark}>
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+          </button>
         </div>
       </div>
     </header>

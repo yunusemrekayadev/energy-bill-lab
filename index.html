@@ -4,7 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Compare sample electricity tariffs using your hourly consumption data.">
+    <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f5f6fb">
+    <script>
+      (() => {
+        let theme = null;
+        try { theme = localStorage.getItem('energy-bill-lab.theme'); } catch { /* storage blocked */ }
+        if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <title>Energy Bill Lab</title>
   </head>
